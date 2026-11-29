@@ -42,6 +42,8 @@ jobs:
           grep -q "barra dei menu pronta" "$HOME/Library/Application Support/MultiCanale/multicanale.log" || { echo "::error::icona in alto non creata"; exit 1; }
           grep -q "finestra pronta" "$HOME/Library/Application Support/MultiCanale/multicanale.log" || { echo "::error::la finestra dell'app non si apre"; exit 1; }
           grep -q "riapertura dal Dock" "$HOME/Library/Application Support/MultiCanale/multicanale.log" || { echo "::error::il clic sul Dock non apre niente"; exit 1; }
+          curl -s -m 170 -X POST -H "X-MC: 1" http://127.0.0.1:8430/api/selftest > selftest.json || echo '{"selftest":"non riuscito"}' > selftest.json
+          cat selftest.json
           pkill -f MultiCanale.app/Contents/MacOS/MultiCanale; sleep 1
           sudo rm -rf /Applications/MultiCanale.app "$HOME/Library/Application Support/MultiCanale"
       - name: Installatore .pkg
@@ -58,7 +60,9 @@ jobs:
         run: |
           gh release delete "v$V" --yes --cleanup-tag 2>/dev/null || true
           gh release create "v$V" out/* --target "$GITHUB_SHA" --title "MultiCanale $V" \
-            --notes "MultiCanale $V per Mac con chip Apple: scarica e apri MultiCanale-Installer.pkg. Si aggiorna da solo. © Enrico Migliorati IU1MVI - tutti i diritti riservati."
+            --notes "MultiCanale $V per Mac con chip Apple: scarica e apri MultiCanale-Installer.pkg. Si aggiorna da solo. © Enrico Migliorati IU1MVI - tutti i diritti riservati.
+
+          Prova automatica sul Mac di build: $(cat selftest.json 2>/dev/null)"
           for t in $(gh release list --limit 100 --json tagName -q '.[].tagName'); do
             [ "$t" != "v$V" ] && gh release delete "$t" --yes --cleanup-tag || true
           done
