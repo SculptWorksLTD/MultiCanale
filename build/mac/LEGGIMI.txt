@@ -1,21 +1,15 @@
 MULTICANALE per Mac (chip Apple M1/M2/M3/M4)
 (c) Enrico Migliorati IU1MVI - tutti i diritti riservati
 
-AVVIO
-1. Trascina MultiCanale.app nella cartella Applicazioni.
-2. La prima volta: tasto destro su MultiCanale.app -> Apri -> Apri.
-   Se il Mac dice che non puo' verificarlo: Impostazioni di Sistema -> Privacy e sicurezza
-   -> in fondo "Apri comunque". Serve solo la prima volta.
-3. MultiCanale lavora in sottofondo, senza finestre: si apre il browser su
-   http://127.0.0.1:8430  (mettilo nei Preferiti).
-   Per riaprire l'interfaccia: doppio clic di nuovo su MultiCanale.app.
-   Per spegnerlo: Impostazioni -> Spegni MultiCanale.
+INSTALLAZIONE
+1. Doppio clic su MultiCanale-Installer.pkg e segui l'installazione.
+   La prima volta il Mac puo' dire che non puo' verificarlo: Impostazioni di Sistema
+   -> Privacy e sicurezza -> in fondo "Apri comunque", poi di nuovo doppio clic.
+2. Finita l'installazione MultiCanale si apre da solo nel browser
+   (http://127.0.0.1:8430) e parte da solo ogni volta che accendi il Mac.
 
-PRIMA CONFIGURAZIONE (pagina Impostazioni)
-- ffmpeg: "Installa" (gratis, una volta sola).
-- Chiave gratuita Gemini da aistudio.google.com/apikey.
-- Spunta "Avvia MultiCanale all'accensione del Mac".
-- Tutti gli altri passi (YouTube, Instagram, Facebook, TikTok, Telegram,
-  Amazon, ElevenLabs) sono nella pagina Guida, uno per uno.
-
-I tuoi dati restano sul Mac: ~/Library/Application Support/MultiCanale
+USO
+In alto a destra, accanto all'orologio, c'e' l'icona di MultiCanale:
+- "Apri MultiCanale" apre l'interfaccia;
+- "Esci da MultiCanale" lo chiude.
+Si aggiorna da solo quando esce una versione nuova.

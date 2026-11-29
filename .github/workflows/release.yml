@@ -1,4 +1,4 @@
-# Assembla, firma (firma locale ad-hoc) e pubblica MultiCanale quando cambia VERSION.
+# Assembla, firma (firma locale ad-hoc), prova e pubblica MultiCanale quando cambia VERSION.
 # Qui c'è solo il programma compilato, nessun sorgente. Gira su un Mac di GitHub (gratis per repo pubbliche).
 name: Release
 on:
@@ -16,21 +16,35 @@ jobs:
     runs-on: macos-latest
     steps:
       - uses: actions/checkout@v4
-      - name: App per Mac firmata
+      - name: App firmata
         run: |
           V="$(tr -d ' \r\n' < VERSION)"; echo "V=$V" >> "$GITHUB_ENV"
-          mkdir -p out m/MultiCanale
-          A=m/MultiCanale/MultiCanale.app/Contents
+          mkdir -p out root/Applications
+          A=root/Applications/MultiCanale.app/Contents
           mkdir -p "$A/MacOS" "$A/Resources"
           cp build/MultiCanale-macos-arm64 "$A/MacOS/MultiCanale"; chmod +x "$A/MacOS/MultiCanale"
           cp build/mac/Info.plist "$A/Info.plist"; cp build/mac/MultiCanale.icns "$A/Resources/"
-          cp build/mac/LEGGIMI.txt m/MultiCanale/
-          xattr -cr m/MultiCanale/MultiCanale.app
-          codesign --force --deep --sign - m/MultiCanale/MultiCanale.app
-          codesign --verify --deep --strict --verbose=2 m/MultiCanale/MultiCanale.app
-          cp build/MultiCanale-macos-arm64 out/
-          codesign --force --sign - out/MultiCanale-macos-arm64
-          ditto -c -k --sequesterRsrc --keepParent m/MultiCanale out/MultiCanale-Mac.zip
+          xattr -cr root/Applications/MultiCanale.app
+          codesign --force --deep --sign - root/Applications/MultiCanale.app
+          codesign --verify --deep --strict --verbose=2 root/Applications/MultiCanale.app
+          cp build/MultiCanale-macos-arm64 out/ && codesign --force --sign - out/MultiCanale-macos-arm64
+      - name: Prova di avvio su Mac vero
+        run: |
+          root/Applications/MultiCanale.app/Contents/MacOS/MultiCanale --silent &
+          P=$!
+          ok=0; for i in $(seq 1 20); do sleep 1; curl -fs http://127.0.0.1:8430/api/ping && { ok=1; break; }; done
+          echo; kill -0 $P || { echo "::error::il programma si è chiuso"; cat ~/Library/Application\ Support/MultiCanale/multicanale.log; exit 1; }
+          [ $ok = 1 ] || { echo "::error::non risponde"; exit 1; }
+          sleep 3; kill -0 $P || { echo "::error::chiuso dopo l'avvio"; exit 1; }
+          grep -h "barra dei menu" ~/Library/Application\ Support/MultiCanale/multicanale.log || true
+          kill $P; sleep 1; rm -rf ~/Library/Application\ Support/MultiCanale
+      - name: Installatore .pkg
+        run: |
+          pkgbuild --analyze --root root comp.plist
+          plutil -replace 0.BundleIsRelocatable -bool NO comp.plist
+          pkgbuild --root root --component-plist comp.plist --scripts build/mac/scripts \
+            --identifier it.iu1mvi.multicanale --version "$V" --install-location / comp.pkg
+          productbuild --package comp.pkg out/MultiCanale-Installer.pkg
           (cd out && shasum -a 256 * > SHA256SUMS.txt)
       - name: Release (resta solo l'ultima)
         env:
@@ -38,7 +52,7 @@ jobs:
         run: |
           gh release delete "v$V" --yes --cleanup-tag 2>/dev/null || true
           gh release create "v$V" out/* --target "$GITHUB_SHA" --title "MultiCanale $V" \
-            --notes "MultiCanale $V per Mac con chip Apple: scarica MultiCanale-Mac.zip. Si aggiorna da solo. © Enrico Migliorati IU1MVI - tutti i diritti riservati."
+            --notes "MultiCanale $V per Mac con chip Apple: scarica e apri MultiCanale-Installer.pkg. Si aggiorna da solo. © Enrico Migliorati IU1MVI - tutti i diritti riservati."
           for t in $(gh release list --limit 100 --json tagName -q '.[].tagName'); do
             [ "$t" != "v$V" ] && gh release delete "$t" --yes --cleanup-tag || true
           done
