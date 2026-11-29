@@ -13,3 +13,5 @@ USO
 - Per riaprirla: icona nel Dock / Launchpad, oppure icona in alto vicino all'orologio -> Apri.
 - Per spegnerlo: Esci da MultiCanale (icona in alto, oppure Cmd+Q).
 - Impostazioni -> Aggiornamenti: versione installata, ultima versione, avanzamento.
+- La pagina Oggi mostra cosa manca (chiavi e collegamenti) con il link diretto.
+- Guida completa dentro l'app: pagina Guida.
