@@ -1,2 +1,0 @@
-5e2cd5ba51be9a6018b5bb0b7ee4d15b8072438af359975dd6dcd51d757e93e9  MultiCanale-Mac.zip
-a88eac3869ff3fc1efa5a9bcf08d2aff63734da7ecea6525d8978015c9afc7fe  MultiCanale-macos-arm64

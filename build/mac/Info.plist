@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+  <key>CFBundleName</key><string>MultiCanale</string>
+  <key>CFBundleDisplayName</key><string>MultiCanale</string>
+  <key>CFBundleIdentifier</key><string>it.iu1mvi.multicanale</string>
+  <key>CFBundleExecutable</key><string>MultiCanale</string>
+  <key>CFBundleIconFile</key><string>MultiCanale</string>
+  <key>CFBundlePackageType</key><string>APPL</string>
+  <key>CFBundleShortVersionString</key><string>1.0.1</string>
+  <key>CFBundleVersion</key><string>1.0.1</string>
+  <key>LSMinimumSystemVersion</key><string>11.0</string>
+  <key>LSBackgroundOnly</key><true/>
+  <key>NSHumanReadableCopyright</key><string>© Enrico Migliorati IU1MVI - tutti i diritti riservati</string>
+</dict>
+</plist>
