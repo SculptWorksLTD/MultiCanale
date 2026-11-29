@@ -28,16 +28,21 @@ jobs:
           codesign --force --deep --sign - root/Applications/MultiCanale.app
           codesign --verify --deep --strict --verbose=2 root/Applications/MultiCanale.app
           cp build/MultiCanale-macos-arm64 out/ && codesign --force --sign - out/MultiCanale-macos-arm64
-      - name: Prova di avvio su Mac vero
+      - name: Prova di avvio su Mac vero (avvio, risposta, clic sul Dock)
         run: |
-          root/Applications/MultiCanale.app/Contents/MacOS/MultiCanale --silent &
-          P=$!
-          ok=0; for i in $(seq 1 20); do sleep 1; curl -fs http://127.0.0.1:8430/api/ping && { ok=1; break; }; done
-          echo; kill -0 $P || { echo "::error::il programma si è chiuso"; cat ~/Library/Application\ Support/MultiCanale/multicanale.log; exit 1; }
-          [ $ok = 1 ] || { echo "::error::non risponde"; exit 1; }
-          sleep 3; kill -0 $P || { echo "::error::chiuso dopo l'avvio"; exit 1; }
-          grep -h "barra dei menu" ~/Library/Application\ Support/MultiCanale/multicanale.log || true
-          kill $P; sleep 1; rm -rf ~/Library/Application\ Support/MultiCanale
+          L=~/Library/Application\ Support/MultiCanale/multicanale.log
+          sudo cp -R root/Applications/MultiCanale.app /Applications/
+          open -a /Applications/MultiCanale.app --args --silent
+          ok=0; for i in $(seq 1 25); do sleep 1; curl -fs http://127.0.0.1:8430/api/ping && { ok=1; break; }; done
+          echo
+          [ $ok = 1 ] || { echo "::error::non risponde"; cat "$HOME/Library/Application Support/MultiCanale/multicanale.log"; exit 1; }
+          sleep 3; pgrep -f MultiCanale.app/Contents/MacOS/MultiCanale || { echo "::error::chiuso dopo l'avvio"; exit 1; }
+          open -a /Applications/MultiCanale.app; sleep 4
+          cat "$HOME/Library/Application Support/MultiCanale/multicanale.log"
+          grep -q "barra dei menu pronta" "$HOME/Library/Application Support/MultiCanale/multicanale.log" || { echo "::error::icona in alto non creata"; exit 1; }
+          grep -q "riapertura dal Dock" "$HOME/Library/Application Support/MultiCanale/multicanale.log" || { echo "::error::il clic sul Dock non apre niente"; exit 1; }
+          pkill -f MultiCanale.app/Contents/MacOS/MultiCanale; sleep 1
+          sudo rm -rf /Applications/MultiCanale.app "$HOME/Library/Application Support/MultiCanale"
       - name: Installatore .pkg
         run: |
           pkgbuild --analyze --root root comp.plist
