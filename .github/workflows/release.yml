@@ -1,0 +1,30 @@
+# Pubblica la release di MultiCanale quando cambia VERSION. Qui c'è solo il programma compilato, nessun sorgente.
+name: Release
+on:
+  push:
+    branches: [main]
+    paths: [VERSION]
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: release
+  cancel-in-progress: false
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Release (resta solo l'ultima)
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          V="$(tr -d ' \r\n' < VERSION)"
+          (cd build && sha256sum -c SHA256SUMS.txt)
+          gh release delete "v$V" --yes --cleanup-tag 2>/dev/null || true
+          gh release create "v$V" build/MultiCanale-Mac.zip build/MultiCanale-macos-arm64 build/SHA256SUMS.txt \
+            --target "$GITHUB_SHA" --title "MultiCanale $V" \
+            --notes "MultiCanale $V per Mac con chip Apple: scarica MultiCanale-Mac.zip. Si aggiorna da solo. © Enrico Migliorati IU1MVI - tutti i diritti riservati."
+          for t in $(gh release list --limit 100 --json tagName -q '.[].tagName'); do
+            [ "$t" != "v$V" ] && gh release delete "$t" --yes --cleanup-tag || true
+          done
