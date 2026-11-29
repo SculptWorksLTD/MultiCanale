@@ -5,11 +5,11 @@ INSTALLAZIONE
 1. Doppio clic su MultiCanale-Installer.pkg e segui l'installazione.
    La prima volta il Mac puo' dire che non puo' verificarlo: Impostazioni di Sistema
    -> Privacy e sicurezza -> in fondo "Apri comunque", poi di nuovo doppio clic.
-2. Finita l'installazione MultiCanale si apre da solo nel browser
-   (http://127.0.0.1:8430) e parte da solo ogni volta che accendi il Mac.
+2. Finita l'installazione si apre la finestra di MultiCanale.
+   Parte da solo (in sottofondo) ogni volta che accendi il Mac.
 
 USO
-In alto a destra, accanto all'orologio, c'e' l'icona di MultiCanale:
-- "Apri MultiCanale" apre l'interfaccia;
-- "Esci da MultiCanale" lo chiude.
-Si aggiorna da solo quando esce una versione nuova.
+- Chiudere la finestra non spegne MultiCanale: continua a lavorare e pubblicare.
+- Per riaprirla: icona nel Dock / Launchpad, oppure icona in alto vicino all'orologio -> Apri.
+- Per spegnerlo: Esci da MultiCanale (icona in alto, oppure Cmd+Q).
+- Impostazioni -> Aggiornamenti: versione installata, ultima versione, avanzamento.
