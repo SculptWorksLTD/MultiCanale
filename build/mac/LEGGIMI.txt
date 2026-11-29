@@ -15,3 +15,4 @@ USO
 - Impostazioni -> Aggiornamenti: versione installata, ultima versione, avanzamento.
 - La pagina Oggi mostra cosa manca (chiavi e collegamenti) con il link diretto.
 - Guida completa dentro l'app: pagina Guida.
+- Mentre MultiCanale è acceso il Mac non va in stop (lo schermo si spegne normalmente): serve per montare e pubblicare agli orari.
