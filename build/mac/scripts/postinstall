@@ -5,6 +5,7 @@ xattr -dr com.apple.quarantine "$APP" 2>/dev/null
 U=$(stat -f%Su /dev/console)
 [ -z "$U" ] || [ "$U" = "root" ] && exit 0
 UID_=$(id -u "$U")
+chown -R "$U":staff "$APP"   # l'app è dell'utente: così può aggiornarsi da sola
 H=$(dscl . -read "/Users/$U" NFSHomeDirectory | awk '{print $2}')
 LA="$H/Library/LaunchAgents/it.iu1mvi.multicanale.plist"
 mkdir -p "$H/Library/LaunchAgents"
