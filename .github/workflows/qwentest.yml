@@ -1,0 +1,51 @@
+name: qwentest
+on:
+  push:
+    branches: [qwentest]
+jobs:
+  t:
+    runs-on: macos-latest
+    timeout-minutes: 60
+    steps:
+      - name: prova Qwen3-TTS con MLX (GPU Apple)
+        run: |
+          sysctl -n machdep.cpu.brand_string
+          curl -LsSf https://astral.sh/uv/install.sh | sh
+          export PATH="$HOME/.local/bin:$PATH"
+          uv venv --python 3.12 v
+          uv pip install --python v/bin/python mlx-audio soundfile numpy
+          cat > t.py <<'PY'
+          import time, inspect, numpy as np, soundfile as sf
+          from mlx_audio.tts.utils import load_model
+          def call(f, **kw):
+              sig = inspect.signature(f).parameters
+              ok = {k: v for k, v in kw.items() if k in sig or any(p.kind == p.VAR_KEYWORD for p in sig.values())}
+              print("chiamo", f.__name__, list(ok), flush=True)
+              return list(f(**ok))
+          def cat(res):
+              return np.concatenate([np.array(r.audio, dtype=np.float32).reshape(-1) for r in res])
+          ref_text = "Ciao, benvenuti sul canale. Oggi parliamo di saldatura e di come scegliere l'attrezzatura giusta senza sprecare soldi."
+          t = time.time()
+          d = load_model("mlx-community/Qwen3-TTS-12Hz-1.7B-VoiceDesign-8bit")
+          print("firma design:", inspect.signature(d.generate_voice_design), flush=True)
+          a = cat(call(d.generate_voice_design, text=ref_text, instruct="Uomo italiano di quarant'anni, voce calda, profonda e sicura, accento italiano neutro, tono da esperto che spiega con passione.", language="Italian", lang_code="it"))
+          sr = d.sample_rate
+          sf.write("ref.wav", a, sr); print("design", round(time.time()-t,1), "s; audio", round(len(a)/sr,1), "s", flush=True)
+          long = open("testo.txt").read()
+          t = time.time()
+          c = load_model("mlx-community/Qwen3-TTS-12Hz-1.7B-Base-8bit")
+          print("firma generate:", inspect.signature(c.generate), flush=True)
+          t1 = time.time()
+          b = cat(call(c.generate, text=long, ref_audio="ref.wav", ref_text=ref_text, language="Italian", lang_code="it"))
+          sf.write("clone.wav", b, c.sample_rate)
+          print("clone", round(time.time()-t1,1), "s per", round(len(b)/c.sample_rate,1), "s di audio (load", round(t1-t,1), "s)", flush=True)
+          PY
+          cat > testo.txt <<'TX'
+          La saldatura a filo non attacca? Nella maggior parte dei casi il problema non è la saldatrice, ma la regolazione. In questo video vediamo i quattro parametri che contano davvero: la tensione, la velocità del filo, il gas e la distanza della torcia. Alla fine saprai riconoscere i cinque errori più comuni e come correggerli in pochi minuti. Partiamo dalla tensione, che decide quanto è largo e piatto il cordone.
+          TX
+          v/bin/python t.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: voci
+          path: "*.wav"
