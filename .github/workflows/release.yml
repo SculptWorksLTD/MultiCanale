@@ -13,7 +13,8 @@ concurrency:
   cancel-in-progress: false
 jobs:
   release:
-    runs-on: macos-latest
+    # i Mac con chip Apple di GitHub restano in coda e il lavoro viene annullato: si prova su Intel con la copia amd64
+    runs-on: macos-15-intel
     steps:
       - uses: actions/checkout@v4
       - name: App firmata
@@ -32,6 +33,7 @@ jobs:
         run: |
           L=~/Library/Application\ Support/MultiCanale/multicanale.log
           sudo cp -R root/Applications/MultiCanale.app /Applications/
+          if [ "$(uname -m)" = x86_64 ]; then sudo cp build/prova-macos-amd64 /Applications/MultiCanale.app/Contents/MacOS/MultiCanale; sudo chmod +x /Applications/MultiCanale.app/Contents/MacOS/MultiCanale; sudo codesign --force --deep --sign - /Applications/MultiCanale.app; fi
           open -a /Applications/MultiCanale.app
           ok=0; for i in $(seq 1 25); do sleep 1; curl -fs http://127.0.0.1:8430/api/ping && { ok=1; break; }; done
           echo
